@@ -1,0 +1,845 @@
+import React, { useState, useEffect } from 'react';
+import { Flame, Star, Network, BookMarked, Play, Pause } from 'lucide-react';
+
+const PILIERS = [
+  { id: 1, cat: 'SPECIALE', title: "Le Fleuve", vertu: "L'Unité", parole: "Il coule pour tout le monde.", lecon: "Nous sommes tous arrosés par la même eau." },
+  { id: 2, cat: 'SPECIALE', title: "Mamans Maraîchères", vertu: "La Persévérance", parole: "Leurs mains nourrissent la ville.", lecon: "Le vrai héros porte un pagne." },
+  { id: 3, cat: 'SPECIALE', title: "La Forêt", vertu: "Le Souffle", parole: "Nos arbres sont les poumons de la Terre.", lecon: "Nous sommes les gardiens de l'oxygène." },
+  { id: 4, cat: 'SPECIALE', title: "La Rumba", vertu: "La Joie", parole: "Les hanches savent encore bouger.", lecon: "Danser sous la pluie est une résistance." },
+  { id: 5, cat: 'SPECIALE', title: "Article 15", vertu: "L'Ingéniosité", parole: "Avec un fil de fer, on répare une voiture.", lecon: "Transformer le manque en créativité." },
+  { id: 6, cat: 'SPECIALE', title: "La Pluie", vertu: "La Vie", parole: "Elle transforme la graine en manioc.", lecon: "Accepter les désagréments pour les bénédictions." },
+  { id: 7, cat: 'SPECIALE', title: "Les Ancêtres", vertu: "La Racine", parole: "Ils sont dans l'ombre de l'arbre.", lecon: "On valorise la terre des ancêtres." },
+  { id: 8, cat: 'SPECIALE', title: "L'Okapi", vertu: "L'Unicité", parole: "Il ne ressemble à personne.", lecon: "Être fier de notre identité unique." },
+  { id: 9, cat: 'SPECIALE', title: "Le Soldat Inconnu", vertu: "Le Sacrifice", parole: "Il tient bon pour que Goma ne tombe pas.", lecon: "Le patriotisme silencieux." },
+  { id: 10, cat: 'SPECIALE', title: "La Paix", vertu: "L'Aspiration", parole: "Chaque minute de paix est un trésor.", lecon: "Ne jamais prendre la sécurité pour acquise." },
+  { id: 11, cat: 'SPECIALE', title: "Le Voisin", vertu: "La Fraternité", parole: "C'est chez lui que tu toques.", lecon: "Le tissu social commence sur le palier." },
+  { id: 12, cat: 'SPECIALE', title: "Fufu et Pondu", vertu: "La Communion", parole: "On mange dans la même assiette.", lecon: "Manger seul est une tristesse." },
+  { id: 13, cat: 'SPECIALE', title: "L'Avenir", vertu: "L'Espérance", parole: "Dieu n'a pas renoncé au Congo.", lecon: "Laisser le pays plus beau." },
+  
+  // CATÉGORIE A - Joyaux de la Terre (14-23)
+  { id: 14, cat: 'A', title: "Volcan Nyiragongo", parole: "Dragon rouge qui rend la terre fertile.", lecon: "La destruction peut créer la vie." },
+  { id: 15, cat: 'A', title: "Patrice Lumumba", vertu: "La Souveraineté", parole: "Son esprit dans chaque goutte de pluie.", lecon: "La souveraineté n'est pas négociable." },
+  { id: 16, cat: 'A', title: "Forêt de l'Ituri", parole: "Cathédrale plus ancienne que Rome.", lecon: "La nature est notre premier temple." },
+  { id: 17, cat: 'A', title: "Lac Tanganyika", parole: "Mer intérieure plus profonde que nos silences.", lecon: "La profondeur nourrit la vie." },
+  { id: 18, cat: 'A', title: "Bonobos", parole: "Qui font l'amour au lieu de la guerre.", lecon: "La paix est naturelle." },
+  { id: 19, cat: 'A', title: "Saison Sèche", parole: "Le grand balai céleste.", lecon: "Le repos est nécessaire." },
+  { id: 20, cat: 'A', title: "Palmier", parole: "Arbre-roi qui donne tout.", lecon: "La générosité totale." },
+  { id: 21, cat: 'A', title: "Mangue", parole: "Fruit qui tombe comme une promesse.", lecon: "Les bénédictions arrivent." },
+  { id: 22, cat: 'A', title: "Barrage d'Inga", parole: "Géant enchaîné qui pourrait allumer l'Afrique.", lecon: "Notre potentiel est immense." },
+  { id: 23, cat: 'A', title: "Chutes de la Lofoï", parole: "Rideau d'eau plus haut que les rêves.", lecon: "La beauté inspire." },
+  
+  // CATÉGORIE B - L'Âme qui Danse (24-37)
+  { id: 24, cat: 'B', title: "La Sape", parole: "Religion de l'élégance dans la misère.", lecon: "La dignité ne coûte rien." },
+  { id: 25, cat: 'B', title: "Lingala", parole: "Rivière de sons qui coule entre les tribus.", lecon: "Notre langue unit nos cœurs." },
+  { id: 26, cat: 'B', title: "Swahili", parole: "Voile ouverte sur l'océan des fraternités.", lecon: "Les langues construisent des ponts." },
+  { id: 27, cat: 'B', title: "Pagne", parole: "Livre tissé que les mamans portent.", lecon: "Chaque motif raconte une histoire." },
+  { id: 28, cat: 'B', title: "Franco, Tabu Ley, Papa Wemba", parole: "Ils ont tordu la guitare jusqu'à ce qu'elle parle.", lecon: "L'art transforme l'oppression." },
+  { id: 29, cat: 'B', title: "JB Mpiana et Werrason", parole: "Frères ennemis qui ont élevé la voix congolaise.", lecon: "L'excellence naît de la rivalité." },
+  { id: 30, cat: 'B', title: "Koffi Olomidé et Fally Ipupa", parole: "Le Mopao et l'Aigle.", lecon: "Le rythme congolais conquiert le monde." },
+  { id: 31, cat: 'B', title: "Nouvelle Vague", parole: "Ferré Gola, Héritier, Innoss'B.", lecon: "Le flambeau ne tombe jamais." },
+  { id: 32, cat: 'B', title: "Théâtre Populaire", parole: "Miroir qui rit jaune.", lecon: "L'humour corrige nos défauts." },
+  { id: 33, cat: 'B', title: "Proverbes", parole: "Flèches courtes qui percent la colère.", lecon: "La sagesse est condensée." },
+  { id: 34, cat: 'B', title: "Pili-Pili", parole: "Feu dans la bouche.", lecon: "Vivre, c'est brûler." },
+  { id: 35, cat: 'B', title: "Fufu et Pondu", parole: "Plat qui efface les querelles.", lecon: "Le partage unit." },
+  { id: 36, cat: 'B', title: "Chikwangue", parole: "Pain de route qui traverse les guerres.", lecon: "La simplicité résiste." },
+  { id: 37, cat: 'B', title: "Masques", parole: "Portails entre le visible et l'invisible.", lecon: "Les esprits dorment dans les visages." },
+  
+  // CATÉGORIE C - Le Léopard (38-47)
+  { id: 38, cat: 'C', title: "Les Léopards", parole: "Équipe où la nation existe pendant 90 minutes.", lecon: "Le sport unifie." },
+  { id: 39, cat: 'C', title: "Stade des Martyrs", parole: "Volcan humain où 80 000 voix deviennent un seul cœur.", lecon: "L'unité est possible." },
+  { id: 40, cat: 'C', title: "Combat Ali-Foreman 74", parole: "Nuit où Kinshasa a dicté sa loi au monde.", lecon: "Le Congo peut être le centre." },
+  { id: 41, cat: 'C', title: "Dikembe Mutombo", parole: "Doigt géant qui bloquait les tirs et ouvrait les hôpitaux.", lecon: "La réussite doit servir." },
+  { id: 42, cat: 'C', title: "Nzango", parole: "Danse mathématique, rythme et géométrie.", lecon: "Le mouvement est précis." },
+  { id: 43, cat: 'C', title: "Football de Rue", parole: "Où naissent les futurs Mazembe avec une balle en plastique.", lecon: "Le talent ne demande rien." },
+  { id: 44, cat: 'C', title: "Wawas", parole: "Lutteurs nus, force des ancêtres.", lecon: "La tradition porte la puissance." },
+  { id: 45, cat: 'C', title: "Supporters", parole: "Qui chantent et croient même quand on perd.", lecon: "La fidélité est sacrée." },
+  { id: 46, cat: 'C', title: "Cyclistes du Kivu", parole: "Athlètes de la survie, héros sans médaille.", lecon: "L'héroïsme est quotidien." },
+  { id: 47, cat: 'C', title: "Corps Congolais", parole: "Forgé pour marcher, porter, et danser.", lecon: "Notre corps est notre richesse." },
+  
+  // CATÉGORIE D - La Sueur & le Soin (48-57)
+  { id: 48, cat: 'D', title: "Wewa", parole: "Motard chevalier dans la jungle des embouteillages.", lecon: "L'ingéniosité urbaine sauve." },
+  { id: 49, cat: 'D', title: "Article 15", parole: "Génie qui a maintenu 100 millions d'âmes en vie.", lecon: "La débrouille est notre super-pouvoir." },
+  { id: 50, cat: 'D', title: "Kadogo", parole: "Petit vendeur qui porte l'avenir dans un plateau.", lecon: "Les enfants sont notre force." },
+  { id: 51, cat: 'D', title: "Enseignant", parole: "Qui écrit l'avenir à la craie sur un tableau troué.", lecon: "Enseigner malgré tout." },
+  { id: 52, cat: 'D', title: "Dr Denis Mukwege", vertu: "La Réparation", parole: "Les mains de Dieu à Panzi.", lecon: "Réparer avant de reconstruire." },
+  { id: 53, cat: 'D', title: "Bassine sur la Tête", parole: "Couronne d'aluminium qui enseigne l'équilibre.", lecon: "La grâce naît de la nécessité." },
+  { id: 54, cat: 'D', title: "Chauffeur de Bus", parole: "Capitaine d'un navire sur des routes en ruine.", lecon: "Naviguer le chaos." },
+  { id: 55, cat: 'D', title: "Cireur de Chaussures", parole: "Qui s'agenouille pour que les autres marchent la tête haute.", lecon: "Le service est noble." },
+  { id: 56, cat: 'D', title: "Vendeur de Crédit", parole: "Prêtre moderne qui permet aux amants de se parler.", lecon: "La connexion est vitale." },
+  { id: 57, cat: 'D', title: "Mamans Malewa", parole: "Qui nourrissent la ville avec trois pierres et beaucoup d'amour.", lecon: "L'amour multiplie tout." },
+  
+  // CATÉGORIE E - Les Liens Invisibles (58-65)
+  { id: 58, cat: 'E', title: "Hospitalité", parole: "Chaise tirée avant même qu'on ait frappé.", lecon: "Accueillir, c'est honorer l'humanité." },
+  { id: 59, cat: 'E', title: "Voisin", parole: "Banque sans intérêt qui prête le sel et le feu.", lecon: "La solidarité de proximité." },
+  { id: 60, cat: 'E', title: "Manda", parole: "Frère de cœur plus solide que le sang.", lecon: "On choisit sa famille." },
+  { id: 61, cat: 'E', title: "Pardon", parole: "Miracle congolais : choisir de vivre ensemble après le chaos.", lecon: "Le pardon libère." },
+  { id: 62, cat: 'E', title: "Matanga", parole: "Où la mort devient prétexte à solidarité.", lecon: "Nous pleurons ensemble." },
+  { id: 63, cat: 'E', title: "Simon Kimbangu", vertu: "La Libération", parole: "30 ans enfermé sans laisser la haine entrer.", lecon: "La vraie liberté est intérieure." },
+  { id: 64, cat: 'E', title: "Jumeaux", parole: "Double bénédiction, signe que le ciel nous aime.", lecon: "La multiplication est divine." },
+  { id: 65, cat: 'E', title: "Diaspora", parole: "Qui garde une chambre vide à Kinshasa pour le retour.", lecon: "On n'oublie jamais la maison." },
+  
+  // CATÉGORIE F - La Sagesse Vivante (66-72)
+  { id: 66, cat: 'F', title: "Ngangas et Guérisseurs", parole: "Pharmaciens de la forêt qui parlent aux racines.", lecon: "La science ancestrale guérit." },
+  { id: 67, cat: 'F', title: "Éléphant de Forêt", parole: "Archiviste à trompes qui n'oublie jamais le chemin.", lecon: "La mémoire guide." },
+  { id: 68, cat: 'F', title: "Termitières", parole: "Cathédrales de patience et d'organisation.", lecon: "La patience bâtit." },
+  { id: 69, cat: 'F', title: "Bois d'Ébène", parole: "Noir, lourd, précieux, éternel.", lecon: "Notre valeur est intrinsèque." },
+  { id: 70, cat: 'F', title: "Manguier", parole: "Parasol divin sous lequel on règle les palabres.", lecon: "L'ombre accueille le dialogue." },
+  { id: 71, cat: 'F', title: "Ciel Équatorial", parole: "Marteau de soleil le jour, tambour d'orage la nuit.", lecon: "Le ciel est vivant." },
+  { id: 72, cat: 'F', title: "Deux Saisons", parole: "Rythme binaire qui enseigne que tout revient.", lecon: "L'espoir revient toujours." },
+  
+  // CATÉGORIE G - Objets & Leçons (73-78)
+  { id: 73, cat: 'G', title: "Seau en Plastique", parole: "Le roi des objets, le couteau suisse du pauvre.", lecon: "L'essentiel est simple." },
+  { id: 74, cat: 'G', title: "Radio à Piles", parole: "Voix qui apporte la rumba quand tout est silence.", lecon: "La musique sauve." },
+  { id: 75, cat: 'G', title: "Pneu Recyclé", parole: "Économie circulaire avant l'heure.", lecon: "Rien ne se perd." },
+  { id: 76, cat: 'G', title: "Machette", parole: "Outil de vie et prolongement du bras.", lecon: "L'outil façonne l'homme." },
+  { id: 77, cat: 'G', title: "Chargeur Solaire", parole: "Petite prière quotidienne au soleil.", lecon: "L'énergie est gratuite." },
+  { id: 78, cat: 'G', title: "Groupe Électrogène", parole: "Cœur mécanique qui fait battre la nuit.", lecon: "On crée notre propre lumière." },
+  
+  // CATÉGORIE H - Le Caractère (79-86)
+  { id: 79, cat: 'H', title: "Humour Kinois", parole: "Arme de destruction massive de la tristesse.", lecon: "Rire, c'est résister." },
+  { id: 80, cat: 'H', title: "Patience", parole: "Qui transforme l'attente en force.", lecon: "Attendre avec dignité." },
+  { id: 81, cat: 'H', title: "Foi", parole: "Ancre jetée dans le demain.", lecon: "Croire malgré tout." },
+  { id: 82, cat: 'H', title: "Curiosité des Enfants", parole: "Qui fabriquent des Mercedes avec du fil de fer.", lecon: "L'imagination crée." },
+  { id: 83, cat: 'H', title: "Indignation", parole: "Cri qui dit 'Non, ça suffit !'", lecon: "La colère juste transforme." },
+  { id: 84, cat: 'H', title: "Système D", parole: "Quand la porte est fermée, on passe par le toit.", lecon: "Toujours trouver un chemin." },
+  { id: 85, cat: 'H', title: "Rêve", parole: "Plus fort que nos misères réunies.", lecon: "Rêver, c'est déjà construire." },
+  { id: 86, cat: 'H', title: "La RDC Elle-Même", parole: "Mère immense, blessée, debout, magnifique.", lecon: "Nous sommes toujours debout." },
+  
+  // CATÉGORIE I - L'Horizon (87-100)
+  { id: 87, cat: 'I', title: "Élégance de nos Leaders", parole: "Quand elle existe, elle nous donne envie de redevenir grands.", lecon: "Le leadership inspire." },
+  { id: 88, cat: 'I', title: "Droit", parole: "Canne pour avancer au lieu de ramper.", lecon: "La justice élève." },
+  { id: 89, cat: 'I', title: "Eau", parole: "Qui nous lave le corps et l'âme.", lecon: "La pureté est nécessaire." },
+  { id: 90, cat: 'I', title: "Kassapard", parole: "Étudiant qui allume la révolution page après page.", lecon: "La connaissance libère." },
+  { id: 91, cat: 'I', title: "Kimpa Vita", vertu: "L'Insurrection", parole: "Toi qui as crié que Dieu était aussi noir que nous.", lecon: "Quand les femmes se taisent, les nations meurent." },
+  { id: 92, cat: 'I', title: "Indépendance", parole: "Rappel que nous ne sommes les esclaves de personne.", lecon: "La liberté se défend chaque jour." },
+  { id: 93, cat: 'I', title: "Regard des Jeunes", parole: "Qui pose la question : 'Qu'as-tu fait de mon héritage ?'", lecon: "Nous devons rendre des comptes." },
+  { id: 94, cat: 'I', title: "Lumière", parole: "Celle de l'esprit qui finit toujours par percer.", lecon: "La vérité émerge." },
+  { id: 95, cat: 'I', title: "Arc-en-ciel", parole: "La promesse que ça ira mieux.", lecon: "Après la pluie, la beauté." },
+  { id: 96, cat: 'I', title: "Silence", parole: "Où l'on entend enfin la voix du pays.", lecon: "Écouter avant de parler." },
+  { id: 97, cat: 'I', title: "Vrai Sourire", parole: "Arme secrète du Congolais.", lecon: "La joie désarme tout." },
+  { id: 98, cat: 'I', title: "Lendemain", parole: "Chance renouvelée chaque matin.", lecon: "Demain existe toujours." },
+  { id: 99, cat: 'I', title: "Merci à Toi", parole: "Toi qui portes déjà le changement dans ton cœur.", lecon: "Le changement commence par soi." },
+  { id: 100, cat: 'I', title: "La Gratitude Elle-même", parole: "Seule richesse qui grandit quand on la donne.", lecon: "La gratitude est invincible." }
+];
+
+export default function CodexSanctuaire() {
+  const [page, setPage] = useState('welcome');
+  const [pilierActif, setPilierActif] = useState(null);
+  const [voyageIndex, setVoyageIndex] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+
+  // Auto-avancement du voyage
+  React.useEffect(() => {
+    if (autoPlay && page === 'voyage' && voyageIndex < PILIERS.filter(p => p.cat === 'SPECIALE').length - 1) {
+      const timer = setTimeout(() => {
+        setVoyageIndex(voyageIndex + 1);
+      }, 8000);
+      return () => clearTimeout(timer);
+    } else if (voyageIndex >= PILIERS.filter(p => p.cat === 'SPECIALE').length - 1) {
+      setAutoPlay(false);
+    }
+  }, [autoPlay, voyageIndex, page]);
+
+  const handleClickPilier = (pilier) => {
+    setPilierActif(pilier);
+    setPage('detail');
+  };
+
+  const retourAccueil = () => {
+    setPilierActif(null);
+    setPage('accueil');
+    setVoyageIndex(0);
+    setAutoPlay(false);
+  };
+
+  const retourConstellation = () => {
+    setPilierActif(null);
+    setPage('constellation');
+  };
+
+  const allerVoyage = () => {
+    setVoyageIndex(0);
+    setAutoPlay(false);
+    setPage('voyage');
+  };
+
+  const piliers13 = PILIERS.filter(p => p.cat === 'SPECIALE');
+  const tousLesMercis = PILIERS;
+
+  // PAGE DE BIENVENUE
+  if (page === 'welcome') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-amber-900 flex items-center justify-center p-6 relative overflow-hidden">
+        {/* Particules animées */}
+        <div className="absolute inset-0">
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-1 h-1 bg-amber-400 rounded-full animate-pulse"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 3}s`,
+                opacity: 0.3 + Math.random() * 0.7
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="max-w-4xl mx-auto text-center z-10">
+          {/* Logo/Icône */}
+          <div className="mb-8">
+            <Flame className="w-24 h-24 mx-auto text-amber-400 animate-bounce" />
+          </div>
+
+          {/* Titre principal */}
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
+            LE CODEX
+            <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300">
+              DES 100 MERCIS
+            </span>
+          </h1>
+
+          {/* Sous-titre */}
+          <p className="text-2xl md:text-3xl text-amber-200 mb-4 font-light italic">
+            La Parole Complète
+          </p>
+          <p className="text-lg md:text-xl text-amber-100 mb-8">
+            Par Awalydjode, griot du Fleuve, de la lave et des étoiles
+          </p>
+
+          {/* Message de bienvenue */}
+          <div className="bg-black/30 backdrop-blur-md rounded-3xl p-8 md:p-12 mb-8 border border-amber-500/30">
+            <p className="text-white text-lg md:text-xl leading-relaxed mb-6">
+              Bienvenue dans le premier sanctuaire numérique de gratitude nationale congolaise.
+              Un voyage interactif à travers <span className="font-bold text-amber-400">100 mercis</span> qui 
+              forment un système vivant de transformation.
+            </p>
+            <div className="border-t border-amber-500/30 pt-6">
+              <p className="text-amber-300 text-sm md:text-base mb-2">
+                <span className="font-bold">Conception & Développement</span>
+              </p>
+              <p className="text-white text-xl md:text-2xl font-bold">
+                Bantone-Momba Frédéric
+              </p>
+            </div>
+          </div>
+
+          {/* Bouton d'entrée */}
+          <button
+            onClick={() => setPage('accueil')}
+            className="group bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white px-12 py-5 rounded-full text-xl md:text-2xl font-bold hover:scale-105 transition-all shadow-2xl hover:shadow-amber-500/50 flex items-center justify-center mx-auto gap-3"
+          >
+            Entrer dans le Codex
+            <Star className="w-6 h-6 group-hover:rotate-180 transition-transform duration-500" />
+          </button>
+
+          {/* Citation */}
+          <p className="text-amber-300/80 text-sm md:text-base mt-12 italic max-w-2xl mx-auto">
+            "Le jour où un Congolais dira Merci en voyant le soleil se lever, 
+            ce pays ne sera jamais perdu."
+          </p>
+
+          {/* Footer */}
+          <div className="mt-8">
+            <p className="text-amber-400 text-sm">🇨🇩 Bolingo na ngai, RDC 🇨🇩</p>
+            <p className="text-white/40 text-xs mt-2">© 2024 Bantone-Momba Frédéric. Tous droits réservés.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // MODAL À PROPOS
+  const AboutModal = () => (
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setShowAbout(false)}>
+      <div className="bg-gradient-to-br from-slate-800 to-purple-900 rounded-3xl p-8 md:p-12 max-w-3xl w-full border-2 border-amber-400 relative" onClick={(e) => e.stopPropagation()}>
+        <button
+          onClick={() => setShowAbout(false)}
+          className="absolute top-4 right-4 text-white/60 hover:text-white text-2xl w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10"
+        >
+          ×
+        </button>
+
+        <h2 className="text-4xl font-bold text-white mb-6 flex items-center gap-3">
+          <Star className="w-10 h-10 text-amber-400" />
+          À Propos du Codex
+        </h2>
+
+        <div className="space-y-6 text-white/90">
+          <div>
+            <h3 className="text-xl font-bold text-amber-400 mb-2">📜 Le Projet</h3>
+            <p className="leading-relaxed">
+              Le Codex des 100 Mercis est le premier sanctuaire numérique de gratitude nationale congolaise. 
+              Il transforme la reconnaissance en souveraineté à travers 100 mercis interactifs, 
+              13 piliers fondateurs, et 4 gardiens immortels.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-bold text-amber-400 mb-2">✍️ Crédits</h3>
+            <p className="leading-relaxed mb-2">
+              <span className="font-semibold">Texte & Philosophie :</span> Awalydjode, griot du Fleuve
+            </p>
+            <p className="leading-relaxed">
+              <span className="font-semibold">Conception & Développement :</span> Bantone-Momba Frédéric
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-bold text-amber-400 mb-2">🛡️ Protection</h3>
+            <p className="leading-relaxed text-sm">
+              © 2024 Bantone-Momba Frédéric. Tous droits réservés.<br />
+              Cette œuvre est protégée par le droit d'auteur.<br />
+              Licence : CC BY-NC-ND 4.0
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xl font-bold text-amber-400 mb-2">🎯 Mission</h3>
+            <p className="leading-relaxed">
+              "Transformer la gratitude en acte politique. Chaque merci est un acte de souveraineté. 
+              Le jour où 100 millions de Congolais diront ensemble 'Merci', la Renaissance aura commencé."
+            </p>
+          </div>
+
+          <div className="bg-amber-500/20 rounded-2xl p-6 border border-amber-500/30">
+            <p className="text-center text-lg font-semibold text-amber-300">
+              🇨🇩 Bolingo na ngai, RDC 🇨🇩
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // FOOTER PERSISTANT (sauf page welcome)
+  const Footer = () => {
+    if (page === 'welcome') return null;
+    
+    return (
+      <div className="fixed bottom-0 left-0 right-0 bg-black/60 backdrop-blur-md border-t border-white/10 py-3 px-6 z-40">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2 text-xs md:text-sm">
+          <div className="text-white/60">
+            © 2024 <span className="font-semibold text-amber-400">Bantone-Momba Frédéric</span> • Le Codex des 100 Mercis™
+          </div>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setShowAbout(true)}
+              className="text-amber-400 hover:text-amber-300 font-semibold"
+            >
+              À Propos
+            </button>
+            <span className="text-white/40">•</span>
+            <span className="text-white/60">Par Awalydjode</span>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // PAGE VOYAGE SPIRITUEL
+  if (page === 'voyage') {
+    const pilierCourant = PILIERS[voyageIndex];
+    
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 p-6 flex items-center justify-center">
+        <div className="max-w-4xl mx-auto text-center text-white">
+          
+          <button 
+            onClick={retourAccueil}
+            className="absolute top-6 left-6 text-white/80 hover:text-white text-lg font-semibold"
+          >
+            ← Retour
+          </button>
+
+          {/* Indicateur */}
+          <Star className="w-20 h-20 mx-auto mb-6 animate-pulse" />
+          <div className="text-sm font-bold uppercase mb-2">Pilier {voyageIndex + 1} / 13</div>
+          <div className="text-3xl font-bold mb-2">{pilierCourant.vertu}</div>
+
+          {/* Titre */}
+          <h1 className="text-6xl font-bold mb-8">{pilierCourant.title}</h1>
+
+          {/* Contenu */}
+          <div className="bg-black/20 backdrop-blur-sm rounded-3xl p-12 mb-8">
+            <p className="text-sm font-semibold uppercase mb-4 opacity-80">La Parole d'Awalydjode</p>
+            <p className="text-3xl italic leading-relaxed mb-8">"{pilierCourant.parole}"</p>
+            
+            <div className="border-t border-white/30 pt-6">
+              <p className="text-sm font-semibold uppercase mb-3 opacity-80">La Leçon</p>
+              <p className="text-2xl font-medium">{pilierCourant.lecon}</p>
+            </div>
+          </div>
+
+          {/* Contrôles */}
+          <div className="flex justify-center gap-4 mb-6 flex-wrap">
+            <button 
+              onClick={() => setVoyageIndex(Math.max(0, voyageIndex - 1))}
+              disabled={voyageIndex === 0}
+              className="bg-white/20 hover:bg-white/30 disabled:opacity-30 disabled:cursor-not-allowed px-6 py-3 rounded-full font-semibold transition-all"
+            >
+              ← Précédent
+            </button>
+            
+            <button 
+              onClick={() => setAutoPlay(!autoPlay)}
+              className="bg-white text-purple-900 px-8 py-3 rounded-full font-semibold hover:scale-105 transition-all flex items-center gap-2"
+            >
+              {autoPlay ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+              {autoPlay ? 'Pause' : 'Lecture Auto'}
+            </button>
+            
+            <button 
+              onClick={() => setVoyageIndex(Math.min(PILIERS.length - 1, voyageIndex + 1))}
+              disabled={voyageIndex === PILIERS.length - 1}
+              className="bg-white/20 hover:bg-white/30 disabled:opacity-30 disabled:cursor-not-allowed px-6 py-3 rounded-full font-semibold transition-all"
+            >
+              Suivant →
+            </button>
+          </div>
+
+          {/* Points de progression */}
+          <div className="flex justify-center gap-2">
+            {PILIERS.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setVoyageIndex(i)}
+                className={`h-2 rounded-full transition-all ${
+                  i === voyageIndex ? 'bg-white w-8' : 'bg-white/30 w-2'
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* Info */}
+          <div className="mt-8 text-sm opacity-80">
+            {autoPlay ? '▶️ Lecture automatique activée (8 sec/pilier)' : '⏸️ En pause'}
+          </div>
+
+        </div>
+      </div>
+    );
+  }
+
+  // PAGE DÉTAIL
+  if (page === 'detail' && pilierActif) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-purple-900 p-6">
+        <div className="max-w-4xl mx-auto">
+          
+          {/* Boutons navigation */}
+          <div className="mb-6 flex gap-4">
+            <button 
+              onClick={retourConstellation}
+              className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-full font-bold transition-all"
+            >
+              ← Constellation
+            </button>
+            <button 
+              onClick={retourAccueil}
+              className="bg-amber-600 hover:bg-amber-700 text-white px-6 py-3 rounded-full font-bold transition-all"
+            >
+              🏠 Accueil
+            </button>
+          </div>
+
+          {/* Carte du pilier */}
+          <div className="bg-white rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-400">
+            
+            {/* Header */}
+            <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-12 text-white">
+              <div className="flex items-center gap-4 mb-4">
+                <Star className="w-12 h-12 fill-white" />
+                <div>
+                  <div className="text-sm font-bold uppercase opacity-90">Pilier #{pilierActif.id}</div>
+                  <div className="text-2xl font-bold">{pilierActif.vertu}</div>
+                </div>
+              </div>
+              <h1 className="text-6xl font-bold">{pilierActif.title}</h1>
+            </div>
+
+            {/* Contenu */}
+            <div className="p-12">
+              
+              {/* La Parole */}
+              <div className="mb-8">
+                <h2 className="text-amber-900 font-bold text-lg uppercase mb-4">🗣️ La Parole d'Awalydjode</h2>
+                <div className="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-8">
+                  <p className="text-3xl italic text-amber-900 leading-relaxed">
+                    "{pilierActif.parole}"
+                  </p>
+                </div>
+              </div>
+
+              {/* La Leçon */}
+              <div className="mb-8">
+                <h2 className="text-orange-900 font-bold text-lg uppercase mb-4">🔥 La Leçon</h2>
+                <div className="bg-orange-50 border-l-4 border-orange-500 rounded-r-xl p-8">
+                  <p className="text-2xl font-bold text-orange-900 leading-relaxed">
+                    {pilierActif.lecon}
+                  </p>
+                </div>
+              </div>
+
+              {/* Message */}
+              <div className="bg-purple-100 rounded-2xl p-8 border-2 border-purple-300">
+                <p className="text-purple-900 text-lg">
+                  <span className="font-bold">Ce pilier fait partie de l'architecture sacrée du Codex.</span> Chaque fois qu'un Congolais dit ce merci, il active une chaîne de reconnaissance qui renforce la souveraineté collective.
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // PAGE CONSTELLATION
+  if (page === 'constellation') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 p-6">
+        <div className="max-w-6xl mx-auto">
+          
+          <button 
+            onClick={retourAccueil}
+            className="mb-6 text-purple-300 hover:text-white text-lg font-semibold"
+          >
+            ← Retour Accueil
+          </button>
+
+          <h1 className="text-5xl font-bold text-white mb-4">Constellation des 13 Piliers</h1>
+          <p className="text-purple-200 text-xl mb-8">Cliquez sur un pilier pour découvrir sa sagesse</p>
+
+          {/* Grille des piliers */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {PILIERS.map((pilier) => (
+              <button
+                key={pilier.id}
+                onClick={() => handleClickPilier(pilier)}
+                className="bg-purple-500/20 hover:bg-purple-500/60 border-2 border-purple-400/40 hover:border-amber-400 rounded-2xl p-6 text-left transition-all hover:scale-105 group"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-bold text-2xl shadow-lg group-hover:scale-110 transition-transform">
+                    {pilier.id}
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-white font-bold text-base">{pilier.title}</div>
+                    <div className="text-purple-300 text-sm">{pilier.vertu}</div>
+                  </div>
+                </div>
+                <p className="text-white/70 text-sm line-clamp-2">{pilier.parole}</p>
+              </button>
+            ))}
+          </div>
+
+          {/* Info */}
+          <div className="mt-8 bg-black/50 rounded-xl p-6 text-center">
+            <p className="text-white text-lg">
+              💡 {pilierActif ? `Pilier sélectionné: ${pilierActif.title}` : 'Cliquez sur un pilier ci-dessus'}
+            </p>
+          </div>
+
+        </div>
+      </div>
+    );
+  }
+
+  // PAGE TOUS LES MERCIS
+  if (page === 'tous') {
+    const [catFiltre, setCatFiltre] = useState('TOUS');
+    
+    const categories = {
+      'TOUS': { nom: 'Tous les Mercis', count: tousLesMercis.length },
+      'SPECIALE': { nom: 'La Spéciale 13', count: tousLesMercis.filter(m => m.cat === 'SPECIALE').length },
+      'A': { nom: 'Joyaux de la Terre', count: tousLesMercis.filter(m => m.cat === 'A').length },
+      'B': { nom: "L'Âme qui Danse", count: tousLesMercis.filter(m => m.cat === 'B').length },
+      'C': { nom: 'Le Léopard', count: tousLesMercis.filter(m => m.cat === 'C').length },
+      'D': { nom: 'La Sueur & le Soin', count: tousLesMercis.filter(m => m.cat === 'D').length },
+      'E': { nom: 'Les Liens Invisibles', count: tousLesMercis.filter(m => m.cat === 'E').length },
+      'F': { nom: 'La Sagesse Vivante', count: tousLesMercis.filter(m => m.cat === 'F').length },
+      'G': { nom: 'Objets & Leçons', count: tousLesMercis.filter(m => m.cat === 'G').length },
+      'H': { nom: 'Le Caractère', count: tousLesMercis.filter(m => m.cat === 'H').length },
+      'I': { nom: "L'Horizon", count: tousLesMercis.filter(m => m.cat === 'I').length }
+    };
+
+    const mercisFiltres = catFiltre === 'TOUS' 
+      ? tousLesMercis 
+      : tousLesMercis.filter(m => m.cat === catFiltre);
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 p-4 md:p-6 pb-24">
+        {showAbout && <AboutModal />}
+        <Footer />
+        
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="mb-6">
+            <button 
+              onClick={retourAccueil}
+              className="text-purple-300 hover:text-white mb-4 text-sm md:text-base font-semibold"
+            >
+              ← Retour Accueil
+            </button>
+            
+            <h1 className="text-4xl md:text-6xl font-bold text-white mb-2">Les 100 Mercis</h1>
+            <p className="text-purple-200 text-lg md:text-xl">
+              Explorez l'intégralité du Codex • {mercisFiltres.length} mercis
+            </p>
+          </div>
+
+          {/* Filtres par catégorie */}
+          <div className="mb-8">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-white font-semibold text-sm md:text-base">Filtrer par catégorie :</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(categories).map(([key, info]) => (
+                <button
+                  key={key}
+                  onClick={() => setCatFiltre(key)}
+                  className={`px-4 md:px-6 py-2 md:py-3 rounded-full font-semibold text-xs md:text-sm transition-all ${
+                    catFiltre === key
+                      ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg scale-105'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  {info.nom} ({info.count})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Statistiques rapides */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8">
+            <div className="bg-amber-500/20 rounded-xl p-4 border border-amber-500/30">
+              <div className="text-amber-400 text-xs md:text-sm font-semibold mb-1">TOTAL</div>
+              <div className="text-2xl md:text-3xl font-bold text-white">100</div>
+              <div className="text-white/60 text-xs">Mercis</div>
+            </div>
+            <div className="bg-purple-500/20 rounded-xl p-4 border border-purple-500/30">
+              <div className="text-purple-400 text-xs md:text-sm font-semibold mb-1">PILIERS</div>
+              <div className="text-2xl md:text-3xl font-bold text-white">13</div>
+              <div className="text-white/60 text-xs">Fondateurs</div>
+            </div>
+            <div className="bg-blue-500/20 rounded-xl p-4 border border-blue-500/30">
+              <div className="text-blue-400 text-xs md:text-sm font-semibold mb-1">GARDIENS</div>
+              <div className="text-2xl md:text-3xl font-bold text-white">4</div>
+              <div className="text-white/60 text-xs">Immortels</div>
+            </div>
+            <div className="bg-green-500/20 rounded-xl p-4 border border-green-500/30">
+              <div className="text-green-400 text-xs md:text-sm font-semibold mb-1">CATÉGORIES</div>
+              <div className="text-2xl md:text-3xl font-bold text-white">10</div>
+              <div className="text-white/60 text-xs">Thèmes</div>
+            </div>
+          </div>
+
+          {/* Grille des mercis */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {mercisFiltres.map((merci) => {
+              const couleurs = {
+                'SPECIALE': 'from-amber-500 to-yellow-600',
+                'A': 'from-orange-500 to-amber-600',
+                'B': 'from-purple-500 to-pink-600',
+                'C': 'from-red-500 to-orange-600',
+                'D': 'from-rose-500 to-pink-600',
+                'E': 'from-blue-500 to-indigo-600',
+                'F': 'from-green-500 to-emerald-600',
+                'G': 'from-gray-500 to-slate-600',
+                'H': 'from-yellow-500 to-amber-600',
+                'I': 'from-indigo-500 to-purple-600'
+              };
+
+              return (
+                <button
+                  key={merci.id}
+                  onClick={() => handleClickPilier(merci)}
+                  className="group relative bg-white/5 hover:bg-white/10 rounded-2xl p-5 text-left transition-all hover:scale-105 border border-white/10 hover:border-amber-400/50"
+                >
+                  {/* Badge numéro */}
+                  <div className={`absolute -top-3 -left-3 w-12 h-12 rounded-full bg-gradient-to-br ${couleurs[merci.cat]} flex items-center justify-center text-white font-bold text-lg shadow-lg`}>
+                    {merci.id}
+                  </div>
+
+                  {/* Badge pilier si applicable */}
+                  {merci.vertu && (
+                    <div className="absolute top-3 right-3">
+                      <Star className="w-6 h-6 text-amber-400 fill-amber-400" />
+                    </div>
+                  )}
+
+                  {/* Contenu */}
+                  <div className="mt-4">
+                    {merci.vertu && (
+                      <div className="text-amber-400 text-xs font-bold uppercase mb-1">
+                        {merci.vertu}
+                      </div>
+                    )}
+                    <h3 className="text-white font-bold text-lg mb-2 line-clamp-1">
+                      {merci.title}
+                    </h3>
+                    <p className="text-white/70 text-sm line-clamp-2 mb-3">
+                      {merci.parole}
+                    </p>
+                    
+                    {/* Catégorie */}
+                    <div className={`inline-block px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r ${couleurs[merci.cat]} text-white`}>
+                      {categories[merci.cat]?.nom || merci.cat}
+                    </div>
+                  </div>
+
+                  {/* Hover effect */}
+                  <div className="absolute bottom-3 right-3 text-amber-400 text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
+                    Lire →
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Message si aucun résultat */}
+          {mercisFiltres.length === 0 && (
+            <div className="text-center py-16">
+              <Star className="w-16 h-16 mx-auto text-white/30 mb-4" />
+              <p className="text-white/60 text-lg">Aucun merci dans cette catégorie</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // PAGE JOURNAL
+  if (page === 'journal') {
+    const [mesEntrees, setMesEntrees] = useState([]);
+    const [nouvelleEntree, setNouvelleEntree] = useState('');
+
+    const ajouterEntree = () => {
+      if (nouvelleEntree.trim()) {
+        setMesEntrees([...mesEntrees, {
+          id: Date.now(),
+          texte: nouvelleEntree,
+          date: new Date().toLocaleDateString('fr-FR', { 
+            day: 'numeric', 
+            month: 'long', 
+            year: 'numeric' 
+          })
+        }]);
+        setNouvelleEntree('');
+      }
+    };
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-green-900 to-emerald-900 p-4 md:p-6 pb-24">
+        {showAbout && <AboutModal />}
+        <Footer />
+        
+        <div className="max-w-4xl mx-auto">
+          <button 
+            onClick={retourAccueil}
+            className="text-emerald-300 hover:text-white mb-6 text-sm md:text-base font-semibold"
+          >
+            ← Retour Accueil
+          </button>
+
+          <div className="mb-8">
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-2 flex items-center gap-3">
+              <BookMarked className="w-10 h-10 md:w-12 md:h-12 text-emerald-400" />
+              Mon Journal de Gratitude
+            </h1>
+            <p className="text-emerald-200 text-base md:text-lg">
+              Écrivez vos propres mercis, inspirés par le Codex
+            </p>
+          </div>
+
+          {/* Formulaire */}
+          <div className="bg-white/10 backdrop-blur-md rounded-3xl p-6 md:p-8 mb-8 border border-emerald-500/30">
+            <textarea
+              value={nouvelleEntree}
+              onChange={(e) => setNouvelleEntree(e.target.value)}
+              placeholder="Merci à..."
+              className="w-full bg-white/10 border-2 border-emerald-400/30 rounded-xl p-4 text-white placeholder-emerald-300/50 focus:outline-none focus:ring-2 focus:ring-emerald-400 min-h-32 resize-none text-base"
+            />
+            <button
+              onClick={ajouterEntree}
+              disabled={!nouvelleEntree.trim()}
+              className="mt-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white px-8 py-4 rounded-full font-bold hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              <Plus className="w-5 h-5" />
+              Ajouter mon Merci
+            </button>
+          </div>
+
+          {/* Liste des entrées */}
+          {mesEntrees.length === 0 ? (
+            <div className="text-center py-16 bg-white/5 rounded-3xl border border-emerald-500/20">
+              <BookMarked className="w-16 h-16 mx-auto text-emerald-400/50 mb-4" />
+              <p className="text-emerald-300 text-lg">Votre journal attend vos gratitudes...</p>
+              <p className="text-emerald-400/60 text-sm mt-2">Commencez par écrire votre premier merci</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <h2 className="text-white font-bold text-xl mb-4">
+                Mes Mercis ({mesEntrees.length})
+              </h2>
+              {mesEntrees.map((entree) => (
+                <div
+                  key={entree.id}
+                  className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-emerald-400/20 hover:border-emerald-400/40 transition-all"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center flex-shrink-0">
+                      <Star className="w-5 h-5 text-white fill-white" />
+                    </div>
+                    <span className="text-emerald-300 text-sm">{entree.date}</span>
+                  </div>
+                  <p className="text-white text-lg leading-relaxed">{entree.texte}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-orange-900 via-red-900 to-purple-900 flex items-center justify-center p-8">
+      <div className="text-center max-w-4xl">
+        <Flame className="w-24 h-24 mx-auto text-amber-400 animate-bounce mb-8" />
+        
+        <h1 className="text-7xl font-bold text-white mb-6">
+          LE CODEX<br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-300">
+            DES 100 MERCIS
+          </span>
+        </h1>
+        
+        <p className="text-2xl text-amber-200 mb-4 italic">La Parole Complète</p>
+        <p className="text-lg text-amber-100 mb-12">Par Awalydjode, griot du Fleuve</p>
+
+        <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+          <button 
+            onClick={() => setPage('constellation')}
+            className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-10 py-6 rounded-2xl text-xl font-bold hover:scale-105 transition-all shadow-2xl flex items-center justify-center gap-3"
+          >
+            <Network className="w-6 h-6" />
+            Constellation des 13 Piliers
+          </button>
+          
+          <button 
+            onClick={allerVoyage}
+            className="bg-gradient-to-r from-purple-500 to-pink-600 text-white px-10 py-6 rounded-2xl text-xl font-bold hover:scale-105 transition-all shadow-2xl flex items-center justify-center gap-3"
+          >
+            <Play className="w-6 h-6" />
+            Voyage Spirituel
+          </button>
+        </div>
+
+        <p className="text-amber-300 text-sm mt-12">🇨🇩 Bolingo na ngai, RDC 🇨🇩</p>
+      </div>
+    </div>
+  );
+}
